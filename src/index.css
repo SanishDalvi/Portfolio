@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Devsync Dark Charcoal & Mint-Green Default Theme */
+:root {
+  color-scheme: dark;
+  --bg: #151515;
+  --surface: #1B1B1B;
+  --surface-subtle: #25282B;
+  --ink: #FFFFFF;
+  --ink-secondary: #B5B5B5;
+  --muted: #8E9296;
+  --border: #2C2E30;
+  --border-strong: #3A3B3C;
+  --accent: #7AF298;
+  --accent-muted: #538972;
+  --accent-ink: #111111;
+  --accent-soft: rgba(122, 242, 152, 0.12);
+  --glow: rgba(83, 137, 114, 0.34);
+  --backdrop: rgba(10, 10, 10, 0.78);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F7FB;
+  --surface: #FFFFFF;
+  --surface-subtle: #E8EFF8;
+  --ink: #0F172A;
+  --ink-secondary: #334155;
+  --muted: #64748B;
+  --border: #D5E0EE;
+  --border-strong: #BAC9DF;
+  --accent: #2563EB;
+  --accent-muted: #1D4ED8;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --glow: rgba(37, 99, 235, 0.18);
+  --backdrop: rgba(15, 23, 42, 0.52);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (pointer: fine) {
+  :root[data-custom-cursor="active"],
+  :root[data-custom-cursor="active"] * {
+    cursor: none !important;
+  }
+}
+
+/* Native <dialog> modal scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: none;
+  padding: 0;
+  margin: auto;
+  background: transparent;
+  color: var(--ink);
+  max-width: 100vw;
+  max-height: 100dvh;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: var(--backdrop);
+  backdrop-filter: blur(8px);
+}
+
+dialog.drawer-dialog:modal {
+  margin: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+/* Focus-visible editorial ring */
+:where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Carousel scroll track */
+.carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-x pan-y;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Subtle horizontal marquee for credentials & name strip */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-animate {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-animate[data-paused="false"] {
+    animation: ticker-scroll 26s linear infinite;
+  }
+  .ticker-animate[data-paused="false"]:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Print stylesheet for Resume Modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible;
+  }
+  #printable-resume {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

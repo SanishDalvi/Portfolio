@@ -8,14 +8,14 @@ export function Process() {
   const steps = data.processSteps;
 
   return (
-    <section id="process" className="py-20 sm:py-28">
+    <section id="process" className="py-14 sm:py-20">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         {/* Balanced Header */}
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 34, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"
         >
           <div>
@@ -32,26 +32,27 @@ export function Process() {
           </span>
         </motion.div>
 
-        <CodeDivider className="mb-16" />
+        <CodeDivider className="mb-10" />
 
-        {/* 3 open editorial columns separated by crisp vertical hairlines with oversized mint numbers */}
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-0">
+        {/* 3 crisp editorial step cards */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {steps.map((step, idx) => (
             <motion.div
               key={`${step.number}-${idx}`}
-              initial={prefersReduced ? false : { opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.48, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className={`flex flex-col justify-between ${
-                idx > 0
-                  ? 'border-t border-[var(--border-strong)] pt-10 md:border-t-0 md:border-l md:pt-0 md:pl-10'
-                  : ''
-              } ${idx < steps.length - 1 ? 'md:pr-10' : ''}`}
+              initial={prefersReduced ? false : { opacity: 0, y: 36, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.14 }}
+              transition={{ duration: 0.62, delay: idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className="editorial-card flex flex-col justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/85 p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/55 sm:p-7"
             >
               <div>
-                <div className="mb-12 font-display text-7xl font-bold leading-none tracking-[-0.05em] text-[var(--accent)] sm:text-8xl">
-                  {step.number}
+                <div className="mb-8 flex items-center justify-between border-b border-[var(--border)] pb-4">
+                  <span className="font-display text-5xl font-bold leading-none tracking-[-0.05em] text-[var(--accent)] sm:text-6xl">
+                    {step.number}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase">
+                    PHASE {step.number}
+                  </span>
                 </div>
 
                 <h3 className="mb-3 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">

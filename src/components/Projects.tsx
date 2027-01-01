@@ -12,14 +12,14 @@ export function Projects() {
   const projects = data.projects;
 
   return (
-    <section id="work" className="py-20 sm:py-28">
+    <section id="work" className="py-14 sm:py-20">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         {/* Balanced Split Section Header */}
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 34, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"
         >
           <div>
@@ -36,10 +36,10 @@ export function Projects() {
           </span>
         </motion.div>
 
-        <CodeDivider className="mb-14" />
+        <CodeDivider className="mb-10" />
 
         {/* Dynamic 2-column responsive grid (automatically adjusts to odd/even project counts) */}
-        <div className="grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {projects.map((project, idx) => {
             const isFullWidthLast = idx === projects.length - 1 && projects.length % 2 === 1;
             const primaryUrl = project.liveUrl || project.githubUrl;
@@ -76,12 +76,12 @@ export function Projects() {
             return (
               <motion.article
                 key={project.id}
-                initial={prefersReduced ? false : { opacity: 0, y: 26 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: (idx % 2) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className={`group flex flex-col ${
-                  isFullWidthLast ? 'md:col-span-2 md:grid md:grid-cols-12 md:items-center md:gap-10' : ''
+                initial={prefersReduced ? false : { opacity: 0, y: 40, scale: 0.975 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.64, delay: (idx % 2) * 0.12, ease: [0.16, 1, 0.3, 1] }}
+                className={`editorial-card group flex flex-col rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]/80 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/55 ${
+                  isFullWidthLast ? 'md:col-span-2 md:grid md:grid-cols-12 md:items-center md:gap-8' : ''
                 }`}
               >
                 {primaryUrl ? (

@@ -67,14 +67,14 @@ export function CapabilitiesAccordion() {
   const sidePhotoCaption = data.sections.capabilities.sidePhotoCaption;
 
   return (
-    <section id="capabilities" className="py-20 sm:py-28">
+    <section id="capabilities" className="py-14 sm:py-20">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         {/* Balanced Header */}
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 34, scale: 0.985 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="mb-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-end"
         >
           <div>
@@ -91,7 +91,7 @@ export function CapabilitiesAccordion() {
           </span>
         </motion.div>
 
-        <CodeDivider className="mb-14" />
+        <CodeDivider className="mb-10" />
 
         {/* Devsync 2-column split: Left dynamic editorial preview/photo panel, Right numbered accordion */}
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">

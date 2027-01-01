@@ -6,7 +6,9 @@ import { Hero } from './components/Hero';
 import DepthCarousel from './components/DepthCarousel';
 import { CodeDivider } from './components/CodeDivider';
 import { SkillsAndStats } from './components/SkillsAndStats';
+import { GitHubOpenSource } from './components/GitHubOpenSource';
 import { Projects } from './components/Projects';
+import { VSCodeExtensions } from './components/VSCodeExtensions';
 import { CapabilitiesAccordion } from './components/CapabilitiesAccordion';
 import { Process } from './components/Process';
 import { MilestonesSlider } from './components/MilestonesSlider';
@@ -14,6 +16,7 @@ import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
 import { SimpleCursor } from './components/SimpleCursor';
 import { AdminPanel } from './components/AdminPanel';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 
 function checkIsAdminRoute() {
   if (typeof window === 'undefined') return false;
@@ -36,6 +39,7 @@ function PortfolioShell({
   const prefersReduced = useReducedMotion();
   const [minDelayDone, setMinDelayDone] = useState(() => Boolean(prefersReduced));
   const [timedOut, setTimedOut] = useState(false);
+  const [loadPct, setLoadPct] = useState(() => (prefersReduced ? 100 : 0));
 
   const isReady = (dbStatus !== 'loading' && minDelayDone) || timedOut;
 
@@ -61,11 +65,30 @@ function PortfolioShell({
   useEffect(() => {
     if (prefersReduced) {
       setMinDelayDone(true);
+      setLoadPct(100);
       return undefined;
     }
-    const minTimer = window.setTimeout(() => setMinDelayDone(true), 520);
-    const maxTimer = window.setTimeout(() => setTimedOut(true), 1600);
+    const start = performance.now();
+    const duration = 680;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setLoadPct(Math.round(eased * 100));
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+
+    const minTimer = window.setTimeout(() => setMinDelayDone(true), 700);
+    const maxTimer = window.setTimeout(() => {
+      setLoadPct(100);
+      setTimedOut(true);
+    }, 1700);
     return () => {
+      cancelAnimationFrame(rafId);
       window.clearTimeout(minTimer);
       window.clearTimeout(maxTimer);
     };
@@ -79,7 +102,16 @@ function PortfolioShell({
 
   return (
     <div className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      {/* Editorial Intro Curtain while Supabase data loads so content reveals smoothly from top */}
+      {/* Subtle fixed architectural grid & ambient glow so surfaces feel rich, not flat */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="bg-architectural-grid absolute inset-0 opacity-100 [mask-image:radial-gradient(ellipse_90%_75%_at_50%_20%,#000_25%,transparent_100%)]" />
+        <div className="absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,var(--glow)_0%,transparent_70%)] opacity-45 blur-3xl" />
+        <div className="absolute top-[42%] -left-48 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,var(--glow)_0%,transparent_70%)] opacity-25 blur-3xl" />
+      </div>
+      {/* Cinematic Intro Curtain while portfolio initializes */}
       <AnimatePresence>
         {!isReady && (
           <motion.div
@@ -90,41 +122,61 @@ function PortfolioShell({
                 ? { opacity: 0 }
                 : {
                     y: '-100%',
-                    opacity: 0.96,
-                    transition: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+                    transition: { duration: 0.72, ease: [0.76, 0, 0.24, 1] },
                   }
             }
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--bg)] px-6 select-none"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--bg)] px-6 py-8 select-none sm:px-12 sm:py-10"
             aria-label="Loading portfolio"
           >
+            <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[var(--muted)] uppercase">
+              <span>// {data.brand.location}</span>
+              <span className="text-[var(--accent)]">PORTFOLIO</span>
+            </div>
+
             <motion.div
-              initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+              initial={prefersReduced ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-col items-center text-center"
             >
-              <span className="font-mono text-[11px] tracking-[0.24em] text-[var(--accent)] uppercase">
-                // Initializing Portfolio
+              <div className="overflow-hidden">
+                <motion.span
+                  initial={prefersReduced ? false : { y: '100%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
+                  className="block font-display text-5xl font-bold tracking-[-0.045em] text-[var(--ink)] uppercase sm:text-7xl"
+                >
+                  {data.brand.wordmark}
+                </motion.span>
+              </div>
+              <span className="mt-3 font-mono text-[11px] tracking-[0.24em] text-[var(--accent)] uppercase">
+                AI/ML · Open Source · Systems
               </span>
-              <span className="mt-3 font-display text-4xl font-bold tracking-[-0.04em] text-[var(--ink)] uppercase sm:text-5xl">
-                {data.brand.wordmark}
-              </span>
-              <div className="mt-6 h-[2px] w-40 overflow-hidden rounded-full bg-[var(--border-strong)]">
+            </motion.div>
+
+            <div className="space-y-3">
+              <div className="flex items-end justify-between font-mono">
+                <span className="text-[11px] tracking-[0.18em] text-[var(--muted)] uppercase">
+                  Loading experience
+                </span>
+                <span className="font-display text-3xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+                  {String(loadPct).padStart(2, '0')}
+                  <span className="text-base text-[var(--accent)]">%</span>
+                </span>
+              </div>
+              <div className="h-[2px] w-full overflow-hidden bg-[var(--border-strong)]">
                 <motion.div
-                  initial={{ x: '-100%' }}
-                  animate={{ x: '100%' }}
-                  transition={{
-                    duration: 0.95,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                  className="h-full w-1/2 rounded-full bg-[var(--accent)]"
+                  style={{ scaleX: loadPct / 100, transformOrigin: 'left center' }}
+                  className="h-full w-full bg-[var(--accent)]"
                 />
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Scroll-driven top progress indicator */}
+      {isReady && <ScrollProgressBar />}
 
       {/* Clean small colored circle cursor + arrow on links & project previews */}
       <SimpleCursor />
@@ -155,6 +207,7 @@ function PortfolioShell({
             initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="relative z-10"
           >
             <Hero theme={theme} />
 
@@ -213,6 +266,8 @@ function PortfolioShell({
 
             <SkillsAndStats onOpenResume={() => setResumeOpen(true)} />
             <Projects />
+            <VSCodeExtensions />
+            <GitHubOpenSource />
             <CapabilitiesAccordion />
             <Process />
             <MilestonesSlider />

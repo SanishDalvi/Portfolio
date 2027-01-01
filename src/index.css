@@ -23,6 +23,12 @@
   --accent-soft: rgba(122, 242, 152, 0.12);
   --glow: rgba(83, 137, 114, 0.34);
   --backdrop: rgba(10, 10, 10, 0.78);
+  --pr-merged-bg: rgba(168, 85, 247, 0.16);
+  --pr-merged-border: rgba(192, 132, 252, 0.42);
+  --pr-merged-ink: #D8B4FE;
+  --grid-line: rgba(255, 255, 255, 0.032);
+  --surface-elevated: #202123;
+  --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 45%);
 }
 
 :root[data-theme="light"] {
@@ -41,12 +47,133 @@
   --accent-soft: rgba(37, 99, 235, 0.1);
   --glow: rgba(37, 99, 235, 0.18);
   --backdrop: rgba(15, 23, 42, 0.52);
+  --pr-merged-bg: rgba(126, 34, 206, 0.1);
+  --pr-merged-border: rgba(126, 34, 206, 0.32);
+  --pr-merged-ink: #7E22CE;
+  --grid-line: rgba(15, 23, 42, 0.048);
+  --surface-elevated: #F8FAFC;
+  --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 50%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+
+  /* Native compositor scroll-driven progress indicator */
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-scroll-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-bar {
+      animation: grow-scroll-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Smooth scroll choreography is driven by Framer Motion ScrollReveal */
+}
+
+/* Monochrome tech logo inversion for dark vs light surfaces */
+:root .tech-invert-dark {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-theme="light"] .tech-invert-dark {
+  filter: none;
+}
+
+/* Certificate card subtle sheen on hover */
+.cert-card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.cert-card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-card-sheen:hover::after {
+  transform: translateX(110%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-card-sheen::after {
+    display: none;
+  }
+}
+
+/* Subtle architectural grid backdrop for visual depth without clutter */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Elevated editorial card surface with soft top sheen */
+.editorial-card {
+  background-image: var(--card-sheen);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
+/* Dual-direction subtle tech marquee */
+@keyframes marquee-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-drift-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tech-marquee-track[data-paused="false"] {
+    animation: marquee-drift 32s linear infinite;
+  }
+  .tech-marquee-track[data-direction="reverse"][data-paused="false"] {
+    animation: marquee-drift-reverse 36s linear infinite;
+  }
+  .tech-marquee-track[data-paused="false"]:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Soft horizontal edge mask for marquee containers */
+.edge-fade-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
 }
 
 html,

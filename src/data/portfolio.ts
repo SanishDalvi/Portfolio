@@ -106,11 +106,13 @@ export const PORTFOLIO_DATA = {
 
   navLinks: [
     { index: '01', label: 'Home', href: '#home' },
-    { index: '02', label: 'Skills', href: '#skills' },
+    { index: '02', label: 'Stack', href: '#skills' },
     { index: '03', label: 'Work', href: '#work' },
-    { index: '04', label: 'Focus', href: '#capabilities' },
-    { index: '05', label: 'Milestones', href: '#milestones' },
-    { index: '06', label: 'Contact', href: '#contact' },
+    { index: '04', label: 'Extensions', href: '#extensions' },
+    { index: '05', label: 'Open Source', href: '#opensource' },
+    { index: '06', label: 'Focus', href: '#capabilities' },
+    { index: '07', label: 'Milestones', href: '#milestones' },
+    { index: '08', label: 'Contact', href: '#contact' },
   ] satisfies NavItem[],
 
   socials: [
@@ -405,8 +407,10 @@ export const PORTFOLIO_DATA = {
   footer: {
     quickLinks: [
       { label: 'HOME', href: '#home' },
-      { label: 'SKILLS', href: '#skills' },
+      { label: 'TECH STACK', href: '#skills' },
       { label: 'PROJECTS', href: '#work' },
+      { label: 'EXTENSIONS', href: '#extensions' },
+      { label: 'OPEN SOURCE', href: '#opensource' },
       { label: 'CAPABILITIES', href: '#capabilities' },
       { label: 'MILESTONES', href: '#milestones' },
     ],

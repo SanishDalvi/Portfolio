@@ -60,7 +60,7 @@ export function Footer() {
   };
 
   return (
-    <footer id="contact" className="relative overflow-hidden pt-20 pb-10 sm:pt-28">
+    <footer id="contact" className="relative z-10 overflow-hidden pt-14 pb-10 sm:pt-20">
       {/* Subtle radial glow behind the centered CTA */}
       <div
         aria-hidden="true"

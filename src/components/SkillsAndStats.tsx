@@ -1,19 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { FileText } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
+import {
+  Code2,
+  FileText,
+  GraduationCap,
+  Pause,
+  Play,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import type { StatItem } from '../data/portfolio';
+import { ArcTechMarquee } from './ArcTechMarquee';
 import { KineticPill } from './KineticText';
+import { Reveal, StaggerGrid, StaggerItem } from './ScrollReveal';
 
 interface SkillsAndStatsProps {
   onOpenResume: () => void;
 }
 
-function AnimatedStatNumber({ item }: { item: StatItem }) {
+const STAT_ICONS = [Code2, Users, Trophy, GraduationCap];
+
+function AnimatedStatCard({ item, index }: { item: StatItem; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-40px' });
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
   const prefersReduced = useReducedMotion();
   const [count, setCount] = useState(item.value ?? 0);
+  const Icon = STAT_ICONS[index % STAT_ICONS.length];
 
   useEffect(() => {
     if (item.value === null || prefersReduced) {
@@ -48,93 +61,110 @@ function AnimatedStatNumber({ item }: { item: StatItem }) {
       : `${item.prefix ?? ''}${count}${item.suffix ?? ''}`;
 
   return (
-    <div ref={ref} className="flex flex-col justify-between gap-2.5 border-b border-[var(--border-strong)] pb-6">
-      <div className="font-display text-4xl font-bold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl">
-        {renderedValue}
+    <div
+      ref={ref}
+      className="editorial-card group flex items-center justify-between gap-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/55"
+    >
+      <div className="min-w-0">
+        <div className="font-display text-2xl font-bold tabular-nums tracking-[-0.03em] text-[var(--ink)] sm:text-3xl">
+          {renderedValue}
+        </div>
+        <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--accent)]">
+          {item.label}
+        </p>
       </div>
-      <p className="font-mono text-xs leading-relaxed text-[var(--accent)]">{item.label}</p>
+      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]/50">
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
     </div>
   );
 }
 
 export function SkillsAndStats({ onOpenResume }: SkillsAndStatsProps) {
   const { data } = usePortfolio();
-  const prefersReduced = useReducedMotion();
+  const [marqueePaused, setMarqueePaused] = useState(false);
+
+  const allSkills = useMemo(
+    () => data.skillColumns.flatMap((col) => col.items),
+    [data.skillColumns]
+  );
+
+  // Split across two box-free arcing rows drifting in opposite directions
+  const [rowOne, rowTwo] = useMemo(() => {
+    const mid = Math.ceil(allSkills.length / 2);
+    const first = allSkills.slice(0, mid);
+    const second = allSkills.slice(mid);
+    return [first.length ? first : allSkills, second.length ? second : allSkills];
+  }, [allSkills]);
 
   return (
-    <section id="skills" className="py-20 sm:py-28">
+    <section id="skills" className="py-12 sm:py-16">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.45 }}
-          className="mb-10"
-        >
-          <span className="font-mono text-xs font-medium tracking-wider text-[var(--accent)]">
-            {data.sections.skills.eyebrow}
-          </span>
-        </motion.div>
-
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="space-y-7 lg:col-span-6">
-            {data.skillColumns.map((col, idx) => (
-              <motion.div
-                key={col.category}
-                initial={prefersReduced ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="border-b border-[var(--border-strong)] pb-6"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
-                    {col.category}
-                  </h2>
-                  <span className="font-mono text-xs text-[var(--muted)]" aria-hidden="true">
-                    &lt;/&gt;
-                  </span>
-                </div>
-                <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                  {col.items.map((skill) => (
-                    <li
-                      key={skill}
-                      className="text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.5, delay: 0.12 }}
-            className="flex flex-col items-start justify-center gap-8 lg:col-span-6 lg:pl-6"
-          >
-            <p className="max-w-xl font-display text-xl font-medium leading-[1.55] tracking-[-0.02em] text-[var(--ink)] sm:text-2xl">
+        {/* Compact Header + Resume Button */}
+        <Reveal className="mb-6 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-2">
+            <span className="block font-mono text-xs font-medium tracking-wider text-[var(--accent)]">
+              {data.sections.skills.eyebrow} · Tech Stack
+            </span>
+            <h2 className="font-display text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+              Tools &amp; Highlights
+            </h2>
+            <p className="text-sm leading-[1.65] text-[var(--ink-secondary)]">
               {data.statement}
             </p>
+          </div>
 
+          <div className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMarqueePaused((p) => !p)}
+              aria-label={marqueePaused ? 'Play tech stack marquee' : 'Pause tech stack marquee'}
+              title={marqueePaused ? 'Resume scrolling' : 'Pause scrolling'}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {marqueePaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </button>
             <KineticPill
               label={data.sections.skills.resumeLabel || 'My Resume'}
               onClick={onOpenResume}
               variant="accent"
               icon={<FileText className="h-4 w-4" aria-hidden="true" />}
-              className="px-8 py-3.5 font-display text-sm font-bold tracking-tight"
+              className="px-6 py-2.5 font-display text-sm font-bold tracking-tight"
             />
-          </motion.div>
-        </div>
+          </div>
+        </Reveal>
+      </div>
 
-        <div className="mt-20 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {data.stats.map((stat) => (
-            <AnimatedStatNumber key={stat.label} item={stat} />
+      {/* Full-width, Box-Free Center-Arcing Auto-Scrolling Tech Stack */}
+      <div className="relative my-4 w-full overflow-x-clip py-2">
+        <ArcTechMarquee
+          items={rowOne}
+          paused={marqueePaused}
+          direction={-1}
+          speed={48}
+          arcDepth={32}
+          maxTilt={4.5}
+        />
+        <ArcTechMarquee
+          items={rowTwo}
+          paused={marqueePaused}
+          direction={1}
+          speed={40}
+          arcDepth={24}
+          maxTilt={3.5}
+          className="-mt-4"
+        />
+      </div>
+
+      <div className="mx-auto mt-6 max-w-[1440px] px-5 sm:px-10">
+        {/* Compact Highlight Stats Row */}
+        <StaggerGrid className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {data.stats.map((stat, idx) => (
+            <StaggerItem key={stat.label} y={20}>
+              <AnimatedStatCard item={stat} index={idx} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </div>
     </section>
   );
